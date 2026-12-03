@@ -1,71 +1,66 @@
-# inventory.py - клас інвентаря зі слотами та стаками
+# inventory.py - функції для роботи з інвентарем
+# Інвентар - це список слотів, а слот - це список [назва, кількість]
+# Приклад: [["Корінь місяця", 25], ["Мох туману", 3]]
 
 
-class Inventory:
-    def __init__(self, title, max_slots, stack_size):
-        self.title = title
-        self.max_slots = max_slots
-        self.stack_size = stack_size
-        self.slots = []  # кожен слот: [назва, кількість]
+def add_item(inventory, name, count, max_slots, stack_size):
+    """Додає предмет в інвентар. Повертає, скільки штук НЕ влізло."""
+    try:
+        # 1) спочатку дозаповнюємо слоти, де вже є такий предмет
+        for slot in inventory:
+            if slot[0] == name and count > 0:
+                free = stack_size - slot[1]
+                put = min(free, count)
+                slot[1] += put
+                count -= put
 
-    def add(self, item, amount=1):
-        """Додає предмети. Повертає, скільки реально влізло."""
-        added = 0
-        try:
-            while amount > 0:
-                placed = False
-                for slot in self.slots:
-                    if slot[0] == item and slot[1] < self.stack_size:
-                        take = min(self.stack_size - slot[1], amount)
-                        slot[1] += take
-                        amount -= take
-                        added += take
-                        placed = True
-                        break
-                if not placed:
-                    if len(self.slots) < self.max_slots:
-                        self.slots.append([item, 0])  # новий порожній слот
-                    else:
-                        break  # місця немає
-        except TypeError:
-            print("Помилка: кількість має бути числом")
-        return added
+        # 2) потім займаємо нові слоти, поки є місце
+        while count > 0 and len(inventory) < max_slots:
+            put = min(stack_size, count)
+            inventory.append([name, put])
+            count -= put
+    except (TypeError, IndexError):
+        print("Помилка інвентаря!")
+    return count
 
-    def count(self, item):
-        total = 0
-        try:
-            for slot in self.slots:
-                if slot[0] == item:
-                    total += slot[1]
-        except Exception as e:
-            print("Помилка підрахунку:", e)
-        return total
 
-    def remove(self, item, amount=1):
-        """Видаляє предмети. Повертає True, якщо вдалося."""
-        try:
-            if self.count(item) < amount:
-                return False
-            for slot in self.slots[::-1]:
-                if slot[0] == item and amount > 0:
-                    take = min(slot[1], amount)
-                    slot[1] -= take
-                    amount -= take
-            self.slots = [s for s in self.slots if s[1] > 0]  # прибираємо порожні
-            return True
-        except Exception as e:
-            print("Помилка видалення:", e)
+def count_item(inventory, name):
+    """Скільки всього штук предмета в інвентарі."""
+    total = 0
+    try:
+        for slot in inventory:
+            if slot[0] == name:
+                total += slot[1]
+    except (TypeError, IndexError):
+        print("Помилка інвентаря!")
+    return total
+
+
+def remove_item(inventory, name, count):
+    """Забирає предмет з інвентаря. Повертає True, якщо вдалося."""
+    try:
+        if count_item(inventory, name) < count:
             return False
+        for slot in inventory[:]:          # [:] - копія списку
+            if slot[0] == name and count > 0:
+                take = min(slot[1], count)
+                slot[1] -= take
+                count -= take
+                if slot[1] == 0:           # порожній слот прибираємо
+                    inventory.remove(slot)
+        return True
+    except (TypeError, IndexError, ValueError):
+        print("Помилка інвентаря!")
+        return False
 
-    def is_empty(self):
-        return len(self.slots) == 0
 
-    def show(self):
-        print(f"--- {self.title} (слотів {len(self.slots)}/{self.max_slots}) ---")
-        try:
-            if not self.slots:
-                print("  порожньо")
-            for i, slot in enumerate(self.slots, 1):
-                print(f"  {i}. {slot[0]} x{slot[1]}")
-        except Exception as e:
-            print("Помилка показу:", e)
+def show_inventory(inventory, title, max_slots):
+    """Показує вміст інвентаря."""
+    try:
+        print("---", title, "(" + str(len(inventory)) + "/" + str(max_slots) + " слотів) ---")
+        if len(inventory) == 0:
+            print("  порожньо")
+        for i in range(len(inventory)):
+            print(" ", i + 1, ".", inventory[i][0], "x" + str(inventory[i][1]))
+    except (TypeError, IndexError):
+        print("Помилка показу інвентаря!")

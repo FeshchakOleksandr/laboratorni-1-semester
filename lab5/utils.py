@@ -1,4 +1,4 @@
-# utils.py - безпечне введення від користувача
+# utils.py - допоміжні функції (безпечний ввід)
 
 
 def ask_int(text, min_value, max_value):
@@ -10,15 +10,4 @@ def ask_int(text, min_value, max_value):
                 raise ValueError
             return value
         except ValueError:
-            print(f"Введіть ціле число від {min_value} до {max_value}!")
-        except (EOFError, KeyboardInterrupt):
-            print("\nВведення перервано, вихід з гри.")
-            raise SystemExit
-
-
-def ask_text(text):
-    try:
-        return input(text).strip().lower()
-    except (EOFError, KeyboardInterrupt):
-        print("\nВведення перервано, вихід з гри.")
-        raise SystemExit
+            print("Помилка! Введи число від", min_value, "до", max_value)
